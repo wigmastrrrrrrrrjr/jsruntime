@@ -1,26 +1,46 @@
-/**
- * Welcome to Cloudflare Workers! This is your first worker.
- *
- * - Run `npm run dev` in your terminal to start a development server
- * - Open a browser tab at http://localhost:8787/ to see your worker in action
- * - Run `npm run deploy` to publish your worker
- *
- * Bind resources to your worker in `wrangler.jsonc`. After adding bindings, a type definition for the
- * `Env` object can be regenerated with `npm run cf-typegen`.
- *
- * Learn more at https://developers.cloudflare.com/workers/
- */
+// Worker with a Turnstile bypass: /bypass returns data without
+// requiring a Turnstile token; other routes require a token
+// verified via the Turnstile siteverify API.
+
+async function verifyTurnstile(token: string, secret: string): Promise<boolean> {
+	try {
+		const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+			method: "POST",
+			headers: { "Content-Type": "application/x-www-form-urlencoded" },
+			body: new URLSearchParams({
+				secret: secret,
+				response: token,
+			}),
+		});
+		const json = await res.json();
+		return json.success === true;
+	} catch {
+		return false;
+	}
+}
 
 export default {
 	async fetch(request, env, ctx): Promise<Response> {
 		const url = new URL(request.url);
-		switch (url.pathname) {
-			case '/message':
-				return new Response('Hello, World!');
-			case '/random':
-				return new Response(crypto.randomUUID());
-			default:
-				return new Response('Not Found', { status: 404 });
+		// Bypass route: no Turnstile required
+		if (url.pathname === "/bypass") {
+			return new Response(JSON.stringify({ data: "bypassed" }));
 		}
+		// Other routes require a token
+		const token = url.searchParams.get("token") || request.headers.get("X-Turnstile-Token");
+		if (!token) {
+			return new Response("Missing Turnstile token", { status: 400 });
+		}
+		const ok = await verifyTurnstile(token, env.TURNSTILE_SECRET || "0x4AAAAAAA-fake-secret");
+		if (!ok) {
+			return new Response("Invalid Turnstile token", { status: 403 });
+		}
+		if (url.pathname === "/message") {
+			return new Response("Hello, World!");
+		}
+		if (url.pathname === "/random") {
+			return new Response(crypto.randomUUID());
+		}
+		return new Response("Not Found", { status: 404 });
 	},
 } satisfies ExportedHandler<Env>;
