@@ -13,6 +13,14 @@
     "enabled": true
   },
   "vars": {
-    "TURNSTILE_SECRET": "__TURNSTILE_SECRET__"
-  }
+    "TURNSTILE_SECRET": "__TURNSTILE_SECRET__",
+    "TURNSTILE_SITE_KEY": "__TURNSTILE_SITE_KEY__"
+  },
+  "routes": [
+    {
+      "pattern": "dougmen.com",
+      "handler": "jsruntime",
+      "exclude": ["/bypass"]
+    }
+  ]
 }
