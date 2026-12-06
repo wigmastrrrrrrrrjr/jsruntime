@@ -15,8 +15,7 @@
   "routes": [
     {
       "pattern": "dougmen.com",
-      "handler": "jsruntime",
-      "exclude": ["/bypass"]
+      "custom_domain": true
     }
   ]
 }

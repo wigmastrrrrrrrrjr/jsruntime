@@ -2,6 +2,10 @@
 // requiring a Turnstile token; other routes require a token
 // verified via the Turnstile siteverify API.
 
+interface Env {
+	TURNSTILE_SECRET?: string;
+}
+
 async function verifyTurnstile(token: string, secret: string | undefined): Promise<boolean> {
 	if (!secret) {
 		return false;
@@ -23,7 +27,7 @@ async function verifyTurnstile(token: string, secret: string | undefined): Promi
 }
 
 export default {
-	async fetch(request, env, ctx): Promise<Response> {
+	async fetch(request, env: Env, ctx): Promise<Response> {
 		const url = new URL(request.url);
 		// Bypass route: no Turnstile required
 		if (url.pathname === "/bypass") {
