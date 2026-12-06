@@ -4,24 +4,6 @@
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>Turnstile Bypass Demo</title>
-		<script src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>
-		<script>
-			window.turnstileOptions = {
-				sitekey: "__TURNSTILE_SITE_KEY__",
-				callback: function (token) {
-					// Pass the token to the protected route
-					fetch("/message?token=" + encodeURIComponent(token))
-						.then((resp) => resp.text())
-						.then((text) => {
-							const h1 = document.getElementById("heading");
-							h1.textContent = text;
-						});
-				},
-				"error-callback": function (error) {
-					console.error("Turnstile error:", error);
-				},
-			};
-		</script>
 	</head>
 	<body>
 		<h1 id="heading"></h1>

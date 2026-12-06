@@ -2,7 +2,10 @@
 // requiring a Turnstile token; other routes require a token
 // verified via the Turnstile siteverify API.
 
-async function verifyTurnstile(token: string, secret: string): Promise<boolean> {
+async function verifyTurnstile(token: string, secret: string | undefined): Promise<boolean> {
+	if (!secret) {
+		return false;
+	}
 	try {
 		const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
 			method: "POST",
@@ -31,7 +34,7 @@ export default {
 		if (!token) {
 			return new Response("Missing Turnstile token", { status: 400 });
 		}
-		const ok = await verifyTurnstile(token, env.TURNSTILE_SECRET || "0x4AAAAAAA-fake-secret");
+		const ok = await verifyTurnstile(token, env.TURNSTILE_SECRET);
 		if (!ok) {
 			return new Response("Invalid Turnstile token", { status: 403 });
 		}
